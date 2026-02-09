@@ -1,0 +1,54 @@
+const express = require('express');
+const app = express();
+const path = require('path');
+const cookieParser = require('cookie-parser');
+const userModel = require('./model/user');
+const bcrypt = require('bcrypt');
+
+app.set('view engine', 'ejs');
+app.set('views', path.join(__dirname, 'view'));
+app.use ( cookieParser() ) ;
+app.use ( express.json() ) ;
+app.use ( express.urlencoded ( { extended: true } ) ) ;
+app.use ( express.static ( path.join ( __dirname , 'public' ) ) ) ;
+
+
+app.get ("/register" , ( req , res ) => { 
+    res.render ( "register.ejs" ) ;
+})
+
+app.post ( "/register" , async ( req , res ) => {
+    const { username , name , email , password , age } = req.body ;
+
+    //if the email already exists
+    const user = await userModel.findOne ( { email }) ;
+
+    if ( user) {
+        res.status ( 400 ).send ( "Email already exists" ) ;
+    }
+
+    const hashedPassword = bcrypt.hashSync ( password , 10 ) ;
+
+    const newUser = await userModel.create({
+        username ,
+        name , 
+        email , 
+        password : hashedPassword ,
+        age
+    })
+
+    res.status ( 201 ).send ( "User registered successfully" ) ;
+    res.redirect ( "/login" ) ;
+
+});
+
+app.get ( "/login" , ( req , res ) => {
+    res.render ( "login.ejs" ) ;
+}) ;
+
+app.post ( "/login" , async ( req , res ) => {
+    const { username , password } = req.body ;
+
+app.listen ( 3000 , () => {
+    console.log ( "Server is running on port 3000" ) ;
+} ) ;
